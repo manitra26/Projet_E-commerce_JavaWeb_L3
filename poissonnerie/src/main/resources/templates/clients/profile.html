@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mon Profil - Poissonnerie</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f5f5; }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+            color: white;
+            padding: 20px;
+        }
+        .sidebar h2 { margin-bottom: 30px; text-align: center; }
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background-color: rgba(255,255,255,0.2); }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: 600px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        button { background-color: #2c7a4d; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; }
+        .success { background-color: #4caf50; color: white; padding: 10px; border-radius: 5px; margin-bottom: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>🐟 Poissonnerie</h2>
+    <nav>
+        <a href="/clients/dashboard">📊 Dashboard</a>
+        <a href="/clients/profile" class="active">👤 Mon Profil</a>
+        <a href="/clients/notifications">🔔 Notifications</a>
+        <a href="/catalogue">🐟 Poissons</a>
+        <a href="/clients/paiements">💳 Mes Paiements</a>
+        <a href="/clients/factures">📄 Mes Factures</a>
+        <a href="/logout">🚪 Déconnexion</a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <h1>👤 Mon Profil</h1>
+        <div>📅 <span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">Date</span></div>
+    </div>
+
+    <div class="card">
+        <div th:if="${param.success}" class="success">
+            ✅ Profil mis à jour avec succès !
+        </div>
+
+        <form action="/clients/profile/update" method="post">
+            <div class="form-group">
+                <label>Nom complet</label>
+                <input type="text" name="nom" th:value="${client.nom}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Numéro téléphone</label>
+                <input type="tel" th:value="${client.telephone}" readonly disabled style="background-color: #f5f5f5;">
+                <small>Le numéro de téléphone ne peut pas être modifié</small>
+            </div>
+
+            <div class="form-group">
+                <label>Adresse</label>
+                <textarea name="adresse" rows="3" th:text="${client.adresse}"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Date d'inscription</label>
+                <input type="text" th:value="${#temporals.format(client.dateInscription, 'dd/MM/yyyy HH:mm')}" readonly disabled>
+            </div>
+
+            <button type="submit">💾 Mettre à jour</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

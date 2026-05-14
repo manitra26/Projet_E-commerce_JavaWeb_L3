@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Notifications - Poissonnerie</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f5f5; }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+            color: white;
+            padding: 20px;
+        }
+        .sidebar h2 { margin-bottom: 30px; text-align: center; }
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background-color: rgba(255,255,255,0.2); }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .notification {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: 0.3s;
+        }
+        .notification:hover { background-color: #f9f9f9; }
+        .notification.non-lue { background-color: #e8f5e9; border-left: 4px solid #2c7a4d; }
+        .notification .titre { font-weight: bold; margin-bottom: 5px; }
+        .notification .message { color: #666; margin-bottom: 5px; }
+        .notification .date { font-size: 11px; color: #999; }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 15px;
+            background-color: #2c7a4d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>🐟 Poissonnerie</h2>
+    <nav>
+        <a href="/clients/dashboard">📊 Dashboard</a>
+        <a href="/clients/profile">👤 Mon Profil</a>
+        <a href="/clients/notifications" class="active">🔔 Notifications</a>
+        <a href="/catalogue">🐟 Poissons</a>
+        <a href="/clients/paiements">💳 Mes Paiements</a>
+        <a href="/clients/factures">📄 Mes Factures</a>
+        <a href="/logout">🚪 Déconnexion</a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <h1>🔔 Mes Notifications</h1>
+        <div>📅 <span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">Date</span></div>
+    </div>
+
+    <div class="section">
+        <a href="/clients/notifications/marquer-lues" class="btn">✓ Marquer toutes comme lues</a>
+
+        <div th:each="n : ${notifications}">
+            <div class="notification" th:classappend="${!n.lu} ? 'non-lue' : ''">
+                <div class="titre" th:text="${n.titre}">Titre</div>
+                <div class="message" th:text="${n.message}">Message</div>
+                <div class="date" th:text="${#temporals.format(n.dateCreation, 'dd/MM/yyyy HH:mm')}">Date</div>
+            </div>
+        </div>
+
+        <div th:if="${notifications.isEmpty()}" style="text-align: center; padding: 40px;">
+            <p>🔔 Aucune notification pour le moment</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

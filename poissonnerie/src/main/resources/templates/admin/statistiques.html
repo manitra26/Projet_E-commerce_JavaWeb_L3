@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Statistiques - Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f5f5; }
+        .header { background: linear-gradient(135deg, #2c7a4d, #1e5a38); color: white; padding: 15px 20px; }
+        .header nav { float: right; margin-top: 10px; }
+        .header nav a { color: white; text-decoration: none; margin-left: 20px; padding: 5px 10px; border-radius: 5px; }
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card h2 { margin-bottom: 15px; color: #2c7a4d; border-left: 4px solid #2c7a4d; padding-left: 10px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        canvas { max-height: 300px; width: 100%; }
+        .stats-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; border-radius: 10px; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .stat-card h4 { color: #666; font-size: 12px; margin-bottom: 5px; }
+        .stat-card .value { font-size: 24px; font-weight: bold; color: #2c7a4d; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } .stats-cards { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>🐟 Poissonnerie Fianarantsoa - Admin</h1>
+    <nav>
+        <a href="/admin">📊 Dashboard</a>
+        <a href="/admin/commandes">📋 Commandes</a>
+        <a href="/admin/statistiques" class="active">📈 Statistiques</a>
+        <a href="/">🏠 Site</a>
+    </nav>
+</div>
+
+<div class="container">
+    <div class="stats-cards">
+        <div class="stat-card"><h4>📊 CA Jour</h4><div class="value" th:text="${stats.chiffreAffairesJour} + ' Ar'">0 Ar</div></div>
+        <div class="stat-card"><h4>📅 CA Mois</h4><div class="value" th:text="${stats.chiffreAffairesMois} + ' Ar'">0 Ar</div></div>
+        <div class="stat-card"><h4>📦 Commandes</h4><div class="value" th:text="${stats.nombreCommandesMois}">0</div></div>
+        <div class="stat-card"><h4>👥 Clients</h4><div class="value" th:text="${stats.nombreClients}">0</div></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>📈 Évolution des ventes (7 jours)</h2>
+            <canvas id="ventesChart"></canvas>
+        </div>
+        <div class="card">
+            <h2>🥧 Ventes par catégorie</h2>
+            <canvas id="categoriesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🔥 Top 5 produits</h2>
+        <table style="width: 100%;">
+            <thead><tr><th>Produit</th><th>Quantité vendue</th><th>Chiffre d'affaires</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${stats.produitsPopulaires}">
+                <td th:text="${p.nom}">Thon</td>
+                <td th:text="${p.quantiteVendue} + ' kg'">0 kg</td>
+                <td th:text="${p.chiffreAffaires} + ' Ar'">0 Ar</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    // Données pour le graphique des ventes
+    const ventesData = /*[[${stats.ventesParJour}]]*/ [];
+    const jours = ventesData.map(v => v.date);
+    const totaux = ventesData.map(v => v.total);
+
+    new Chart(document.getElementById('ventesChart'), {
+        type: 'line',
+        data: { labels: jours, datasets: [{ label: 'CA (Ar)', data: totaux, borderColor: '#2c7a4d', backgroundColor: 'rgba(44,122,77,0.1)', fill: true }] },
+        options: { responsive: true, maintainAspectRatio: true }
+    });
+
+    // Données pour le graphique des catégories
+    const categoriesData = /*[[${stats.ventesParCategorie}]]*/ {};
+    const categories = Object.keys(categoriesData);
+    const valeurs = Object.values(categoriesData);
+
+    new Chart(document.getElementById('categoriesChart'), {
+        type: 'pie',
+        data: { labels: categories, datasets: [{ data: valeurs, backgroundColor: ['#2c7a4d', '#ff9800', '#2196F3', '#f44336'] }] },
+        options: { responsive: true, maintainAspectRatio: true }
+    });
+</script>
+</body>
+</html>

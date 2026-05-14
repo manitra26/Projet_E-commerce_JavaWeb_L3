@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Client - Poissonnerie</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f5f5; }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+            color: white;
+            padding: 20px;
+        }
+        .sidebar h2 { margin-bottom: 30px; text-align: center; }
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background-color: rgba(255,255,255,0.2); }
+
+        /* Main content */
+        .main-content {
+            margin-left: 280px;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card h3 { color: #666; font-size: 14px; margin-bottom: 10px; }
+        .card .value { font-size: 32px; font-weight: bold; color: #2c7a4d; }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .section h2 { margin-bottom: 15px; color: #2c7a4d; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; }
+
+        .badge {
+            display: inline-block;
+            background-color: #f44336;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>🐟 Poissonnerie</h2>
+    <nav>
+        <a href="/clients/dashboard" class="active">📊 Dashboard</a>
+        <a href="/clients/profile">👤 Mon Profil</a>
+        <a href="/clients/notifications">🔔 Notifications <span th:if="${nbNotifications > 0}" class="badge" th:text="${nbNotifications}">0</span></a>
+        <a href="/catalogue">🐟 Poissons</a>
+        <a href="/clients/paiements">💳 Mes Paiements</a>
+        <a href="/clients/factures">📄 Mes Factures</a>
+        <a href="/logout">🚪 Déconnexion</a>
+    </nav>
+</div>
+
+<!-- Main content -->
+<div class="main-content">
+    <div class="header">
+        <h1>Bonjour, <span th:text="${client.nom}">Client</span> !</h1>
+        <div>📅 <span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">Date</span></div>
+    </div>
+
+    <div th:if="${param.admin != null and param.admin[0] == 'forbidden'}"
+         style="background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+        L'espace administrateur est reserve aux comptes admin. Deconnectez-vous puis connectez-vous avec
+        <strong>admin@gmail.com</strong> (ex. mot de passe <code>admin123</code>).
+    </div>
+
+    <!-- Cards -->
+    <div class="cards">
+        <div class="card">
+            <h3>💰 Total dépensé</h3>
+            <div class="value" th:text="${totalDepense} + ' Ar'">0 Ar</div>
+        </div>
+        <div class="card">
+            <h3>📦 Commandes passées</h3>
+            <div class="value" th:text="${nbCommandes}">0</div>
+        </div>
+        <div class="card">
+            <h3>🔔 Notifications</h3>
+            <div class="value" th:text="${nbNotifications}">0</div>
+        </div>
+    </div>
+
+    <!-- Dernières commandes -->
+    <div class="section">
+        <h2>📋 Dernières commandes</h2>
+        <table>
+            <thead>
+            <tr><th>N° Commande</th><th>Date</th><th>Total</th><th>Statut</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${dernieresCommandes}">
+                <td th:text="${c.id}">1</td>
+                <td th:text="${#temporals.format(c.dateCommande, 'dd/MM/yyyy')}">Date</td>
+                <td th:text="${c.total} + ' Ar'">0 Ar</td>
+                <td>
+                    <span th:if="${c.statut == 'LIVREE'}" style="color: green;">✓ Livrée</span>
+                    <span th:if="${c.statut == 'PRETE'}" style="color: orange;">⏳ Prête</span>
+                    <span th:if="${c.statut == 'PREPAREE'}" style="color: blue;">🔵 En préparation</span>
+                    <span th:if="${c.statut == 'CONFIRMEE'}" style="color: #ff9800;">✅ Confirmée</span>
+                </td>
+                <td><a th:href="@{'/commande/facture/' + ${c.id}}">📄 Voir facture</a></td>
+            </tr>
+            <tr th:if="${dernieresCommandes.isEmpty()}">
+                <td colspan="5">Aucune commande pour le moment</td>
+            </tr>
+            </tbody>
+        </table>
+        <a href="/clients/factures" style="display: inline-block; margin-top: 15px;">Voir toutes mes commandes →</a>
+    </div>
+</div>
+</body>
+</html>

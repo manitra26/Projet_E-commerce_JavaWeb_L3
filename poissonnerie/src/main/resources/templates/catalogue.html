@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Catalogue - Poissonnerie</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background-color: #eef2f7; }
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+            color: white;
+            padding: 20px;
+        }
+        .sidebar h2 { margin-bottom: 30px; text-align: center; font-size: 18px; }
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background-color: rgba(255,255,255,0.2); }
+        .main-content { margin-left: 280px; padding: 20px; }
+        .top-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .top-bar h1 { margin: 0; font-size: 22px; color: #1b5e20; }
+        .panier-badge {
+            background: #ff9800;
+            padding: 10px 18px;
+            border-radius: 24px;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+        }
+        .recherche {
+            margin-bottom: 20px;
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+        .recherche form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .produits {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+        }
+        .carte {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,.08);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .carte:hover { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(0,0,0,.12); }
+        .carte-img-wrap {
+            height: 160px;
+            overflow: hidden;
+            background: #e3f2fd;
+        }
+        .carte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .carte-body { padding: 16px; }
+        .carte h3 { margin: 0 0 4px; font-size: 18px; color: #263238; }
+        .carte .sous {
+            font-style: italic;
+            color: #607d8b;
+            font-size: 14px;
+            margin: 0 0 10px;
+        }
+        .carte .desc { color: #546e7a; font-size: 13px; line-height: 1.4; margin: 0 0 14px; min-height: 38px; }
+        .carte-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 14px;
+        }
+        .carte .prix { font-size: 17px; font-weight: 700; color: #1565c0; }
+        .carte .stock { font-size: 13px; color: #78909c; }
+        .carte .stock.stock-faible { color: #c62828; font-weight: 600; }
+        .qty-row {
+            display: flex;
+            align-items: center;
+            border: 1px solid #cfd8dc;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .qty-row button {
+            width: 42px;
+            height: 42px;
+            border: none;
+            background: #f5f5f5;
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .qty-row button:hover { background: #eceff1; }
+        .qty-row input {
+            flex: 1;
+            border: none;
+            text-align: center;
+            font-size: 16px;
+            height: 42px;
+        }
+        .btn-ajouter {
+            width: 100%;
+            padding: 12px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-ajouter:hover { background: #1565c0; }
+        .btn-ajouter:disabled { background: #b0bec5; cursor: not-allowed; }
+        .btn-filtre {
+            background: #2c7a4d;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-reset { background: #78909c; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 8px; }
+        .alert { background: #fff3cd; padding: 12px; margin-bottom: 16px; border-radius: 8px; text-align: center; color: #856404; }
+        .rupture { color: #c62828; font-size: 12px; margin-top: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>Poissonnerie</h2>
+    <nav>
+        <a href="/clients/dashboard">Dashboard</a>
+        <a href="/clients/profile">Mon Profil</a>
+        <a href="/clients/notifications">Notifications</a>
+        <a href="/catalogue" class="active">Poissons</a>
+        <a href="/clients/paiements">Paiements</a>
+        <a href="/clients/factures">Factures</a>
+        <a href="/logout">Déconnexion</a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="top-bar">
+        <h1>Catalogue</h1>
+        <a href="/panier" class="panier-badge">Panier (<span id="panier-compteur">0</span>)</a>
+    </div>
+
+    <div th:if="${param.erreur}" class="alert" th:text="${param.erreur}"></div>
+
+    <div class="recherche">
+        <form action="/catalogue" method="get">
+            <input type="text" name="recherche" placeholder="Rechercher un poisson..."
+                   th:value="${recherche}" style="flex:2; min-width:200px; padding:10px; border:1px solid #ddd; border-radius:8px;">
+            <select name="categorie" style="padding:10px; border-radius:8px; border:1px solid #ddd;">
+                <option value="">Toutes catégories</option>
+                <option value="FRAIS" th:selected="${categorieChoisie == 'FRAIS'}">Frais</option>
+                <option value="FUME" th:selected="${categorieChoisie == 'FUME'}">Fumé</option>
+                <option value="FRUIT_MER" th:selected="${categorieChoisie == 'FRUIT_MER'}">Fruits de mer</option>
+            </select>
+            <button type="submit" class="btn-filtre">Rechercher</button>
+            <a href="/catalogue" class="btn-reset">Réinitialiser</a>
+        </form>
+    </div>
+
+    <div class="produits">
+        <div class="carte" th:each="p : ${produits}">
+            <div class="carte-img-wrap">
+                <img th:src="${(p.imageUrl != null and !#strings.isEmpty(p.imageUrl)) ? p.imageUrl : '/images/placeholder-produit.svg'}"
+                     th:alt="${p.nom}">
+            </div>
+            <div class="carte-body">
+                <h3 th:text="${p.nom}">Nom</h3>
+                <p class="sous" th:if="${p.sousTitre != null and !#strings.isEmpty(p.sousTitre)}" th:text="${p.sousTitre}">Sous-titre</p>
+                <p class="desc" th:text="${p.description}">Description</p>
+                <div class="carte-meta">
+                    <span class="prix" th:text="${#numbers.formatDecimal(p.prix, 1, 0)} + ' Ar / kg'">0 Ar</span>
+                    <span class="stock"
+                          th:classappend="${p.stock != null and p.stock.doubleValue() < 10} ? ' stock-faible' : ''"
+                          th:text="'Stock : ' + ${p.stock} + ' kg'">0 kg</span>
+                </div>
+
+                <form class="form-panier" th:action="@{/panier/ajouter}" method="post">
+                    <input type="hidden" name="produitId" th:value="${p.id}">
+                    <div class="qty-row">
+                        <button type="button" class="qty-minus" aria-label="Moins">−</button>
+                        <input type="number" class="qty-input" name="quantite" value="1" step="0.5" min="0.5"
+                               th:attr="max=${p.stock}">
+                        <button type="button" class="qty-plus" aria-label="Plus">+</button>
+                    </div>
+                    <button type="submit" class="btn-ajouter" th:disabled="${p.stock == null ? true : p.stock.doubleValue() &lt;= 0}">
+                        <span>Ajouter</span>
+                    </button>
+                </form>
+                <p class="rupture" th:if="${p.stock != null ? p.stock.doubleValue() &lt;= 0 : false}">Rupture de stock</p>
+            </div>
+        </div>
+
+        <div th:if="${produits.empty}" style="text-align:center;padding:50px;grid-column:1/-1;background:white;border-radius:12px;">
+            <p>Aucun produit disponible pour le moment.</p>
+            <a href="/catalogue" class="btn-filtre" style="display:inline-block;margin-top:12px;text-decoration:none;">Actualiser</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updatePanierCount() {
+        fetch('/panier/compteur')
+            .then(function (r) { return r.text(); })
+            .then(function (count) {
+                var el = document.getElementById('panier-compteur');
+                if (el) el.textContent = count;
+            });
+    }
+
+    document.querySelectorAll('.form-panier').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            setTimeout(updatePanierCount, 500);
+        });
+    });
+
+    document.querySelectorAll('.qty-row').forEach(function (row) {
+        var input = row.querySelector('.qty-input');
+        var min = parseFloat(input.getAttribute('min')) || 0.5;
+        var step = parseFloat(input.getAttribute('step')) || 0.5;
+        var maxAttr = input.getAttribute('max');
+        var max = maxAttr ? parseFloat(maxAttr) : null;
+
+        row.querySelector('.qty-minus').addEventListener('click', function () {
+            var v = parseFloat(input.value) || min;
+            v = Math.max(min, v - step);
+            input.value = v;
+        });
+        row.querySelector('.qty-plus').addEventListener('click', function () {
+            var v = parseFloat(input.value) || min;
+            v = v + step;
+            if (max != null && !isNaN(max)) v = Math.min(max, v);
+            input.value = v;
+        });
+    });
+
+    updatePanierCount();
+</script>
+</body>
+</html>

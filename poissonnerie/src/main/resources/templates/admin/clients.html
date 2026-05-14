@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Clients - Admin</title>
+</head>
+<body>
+<div style="max-width:1000px;margin:24px auto;font-family:Arial,sans-serif;">
+    <h2>Liste des comptes clients</h2>
+    <p><a href="/admin">Retour dashboard admin</a> | <a href="/logout">Se deconnecter</a></p>
+    <table style="width:100%;border-collapse:collapse;">
+        <thead>
+        <tr>
+            <th style="border:1px solid #ddd;padding:8px;">ID</th>
+            <th style="border:1px solid #ddd;padding:8px;">Nom</th>
+            <th style="border:1px solid #ddd;padding:8px;">Email</th>
+            <th style="border:1px solid #ddd;padding:8px;">Telephone</th>
+            <th style="border:1px solid #ddd;padding:8px;">Date inscription</th>
+            <th style="border:1px solid #ddd;padding:8px;">Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="client : ${clients}">
+            <td style="border:1px solid #ddd;padding:8px;" th:text="${client.id}">1</td>
+            <td style="border:1px solid #ddd;padding:8px;" th:text="${client.nom}">Nom</td>
+            <td style="border:1px solid #ddd;padding:8px;" th:text="${client.email}">email</td>
+            <td style="border:1px solid #ddd;padding:8px;" th:text="${client.telephone}">034</td>
+            <td style="border:1px solid #ddd;padding:8px;" th:text="${#temporals.format(client.dateInscription, 'dd/MM/yyyy HH:mm')}">date</td>
+            <td style="border:1px solid #ddd;padding:8px;">
+                <a th:href="@{'/admin/clients/supprimer/' + ${client.id}}" onclick="return confirm('Supprimer ce client ?');">Supprimer</a>
+            </td>
+        </tr>
+        <tr th:if="${clients.empty}">
+            <td colspan="6" style="text-align:center;border:1px solid #ddd;padding:8px;">Aucun client enregistre</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Commandes - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f5; }
+        .header {
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+            color: white;
+            padding: 15px 20px;
+        }
+        .header h1 { display: inline-block; }
+        .header nav { float: right; margin-top: 10px; }
+        .header nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        .header nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+        .toolbar {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .toolbar label { font-weight: 600; color: #455a64; }
+        .toolbar select { padding: 8px 12px; border-radius: 8px; border: 1px solid #cfd8dc; }
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #2c7a4d;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover { background: #1e5a38; }
+        .btn-secondary { background: #546e7a; }
+        .card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eceff1; }
+        th { background: #f8f9fa; color: #546e7a; font-size: 12px; text-transform: uppercase; }
+        tr:hover { background: #fafafa; }
+        .statut {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .lien { color: #1976d2; text-decoration: none; font-weight: 600; }
+        .lien:hover { text-decoration: underline; }
+        .empty { text-align: center; padding: 48px; color: #78909c; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>Commandes</h1>
+    <nav>
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/commandes">Commandes</a>
+        <a href="/admin/statistiques">Statistiques</a>
+        <a href="/produits">Produits</a>
+        <a href="/admin/clients">Clients</a>
+        <a href="/logout">Déconnexion</a>
+    </nav>
+    <div style="clear:both;"></div>
+</div>
+
+<div class="container">
+    <div class="toolbar">
+        <form action="/admin/commandes" method="get" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label for="statut">Filtrer par statut</label>
+            <select id="statut" name="statut" onchange="this.form.submit()">
+                <option value="" th:selected="${statutFiltre == null or statutFiltre == ''}">Tous</option>
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"
+                        th:selected="${statutFiltre == s}">STATUT</option>
+            </select>
+            <noscript><button type="submit" class="btn">Filtrer</button></noscript>
+            <a href="/admin/commandes" class="btn btn-secondary">Réinitialiser</a>
+        </form>
+    </div>
+
+    <div class="card">
+        <table th:if="${!commandes.empty}">
+            <thead>
+            <tr>
+                <th>N°</th>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Statut</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${commandes}">
+                <td th:text="${c.id}">1</td>
+                <td th:text="${c.client != null ? c.client.nom : '-'}">Nom</td>
+                <td th:text="${c.client != null ? c.client.telephone : '-'}">034</td>
+                <td th:text="${#temporals.format(c.dateCommande, 'dd/MM/yyyy HH:mm')}">Date</td>
+                <td th:text="${c.total} + ' Ar'">0</td>
+                <td><span class="statut" th:text="${c.statut}">STATUT</span></td>
+                <td><a class="lien" th:href="@{'/admin/commande/' + ${c.id}}">Détail</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${commandes.empty}">Aucune commande à afficher.</p>
+    </div>
+</div>
+</body>
+</html>

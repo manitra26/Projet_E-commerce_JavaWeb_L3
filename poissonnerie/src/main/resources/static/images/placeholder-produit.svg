@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#b2dfdb"/>
+      <stop offset="100%" style="stop-color:#4db6ac"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#g)"/>
+  <text x="200" y="105" text-anchor="middle" fill="#004d40" font-family="Segoe UI,Arial,sans-serif" font-size="18">Poissonnerie</text>
+  <text x="200" y="135" text-anchor="middle" fill="#00695c" font-family="Segoe UI,Arial,sans-serif" font-size="14">Image produit</text>
+</svg>

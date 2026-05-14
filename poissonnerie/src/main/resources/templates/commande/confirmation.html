@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmation - Poissonnerie</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #eef2f7; }
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+             color: white;
+            padding: 20px;
+        }
+        .sidebar h2 { margin-bottom: 24px; text-align: center; font-size: 18px; }
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 14px;
+            margin: 4px 0;
+            border-radius: 8px;
+        }
+        .sidebar nav a:hover { background: rgba(255,255,255,0.2); }
+        .main { margin-left: 280px; padding: 24px; }
+        .card {
+            max-width: 560px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 14px;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+        }
+        .card h1 { color: #2e7d32; margin-bottom: 12px; font-size: 26px; }
+        .numero {
+            font-size: 18px;
+            color: #1565c0;
+            font-weight: 700;
+            margin: 16px 0;
+        }
+        .recap {
+            background: #e8f5e9;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: left;
+            color: #1b5e20;
+            line-height: 1.6;
+        }
+        .btn {
+            display: inline-block;
+            margin: 8px 6px;
+            padding: 12px 22px;
+            background: #2c7a4d;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .btn:hover { background: #1e5a38; }
+        .btn-outline { background: #1976d2; }
+        .btn-outline:hover { background: #1565c0; }
+        .muted { color: #607d8b; font-size: 14px; margin-top: 16px; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>Poissonnerie</h2>
+    <nav>
+        <a href="/clients/dashboard">Dashboard</a>
+        <a href="/catalogue">Catalogue</a>
+        <a href="/panier">Panier</a>
+        <a href="/clients/factures">Mes factures</a>
+        <a href="/logout">Déconnexion</a>
+    </nav>
+</div>
+
+<div class="main">
+    <div class="card" th:if="${commande != null}">
+        <h1>Commande enregistrée</h1>
+        <p>Merci pour votre achat.</p>
+        <p class="numero">Commande n° <span th:text="${commande.id}">0</span></p>
+        <div class="recap">
+            <p><strong>Total :</strong> <span th:text="${commande.total} + ' Ar'">0 Ar</span></p>
+            <p><strong>Statut :</strong> <span th:text="${commande.statut}">CONFIRMEE</span></p>
+            <p th:if="${commande.client != null}">
+                <strong>Client :</strong> <span th:text="${commande.client.nom}">Nom</span>
+                — <span th:text="${commande.client.telephone}">Tel</span>
+            </p>
+        </div>
+        <a th:href="@{'/commande/facture/' + ${commande.id}}" class="btn btn-outline">Télécharger la facture PDF</a>
+        <a href="/catalogue" class="btn">Continuer les achats</a>
+        <p class="muted">Vous pouvez suivre vos commandes depuis votre espace client (factures).</p>
+    </div>
+
+    <div class="card" th:if="${commande == null}">
+        <h1>Confirmation</h1>
+        <p class="muted">Récapitulatif indisponible (lien expiré ou page actualisée). Si vous venez de valider une commande, vérifiez vos factures dans l’espace client.</p>
+        <a href="/catalogue" class="btn">Retour au catalogue</a>
+        <a href="/clients/factures" class="btn btn-outline">Mes factures</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion - Poissonnerie</title>
+</head>
+<body>
+<div style="max-width:420px;margin:40px auto;padding:24px;border:1px solid #ddd;border-radius:8px;font-family:Arial,sans-serif;">
+    <h2 style="margin-top:0;">Connexion</h2>
+    <p>Un seul login pour Admin et Client</p>
+
+    <div th:if="${param.error != null and param.error[0] == 'forbidden'}" style="background:#ff9800;color:#fff;padding:10px;border-radius:4px;margin-bottom:12px;">
+        Accès refusé pour ce compte. Utilisez un compte administrateur pour l’admin.
+    </div>
+    <div th:if="${param.error != null and (param.error[0] == '' or param.error[0] != 'forbidden')}" style="background:#f44336;color:#fff;padding:10px;border-radius:4px;margin-bottom:12px;">
+        Email ou mot de passe incorrect.
+    </div>
+    <div th:if="${param.logout}" style="background:#2c7a4d;color:#fff;padding:10px;border-radius:4px;margin-bottom:12px;">
+        Deconnexion reussie.
+    </div>
+    <div th:if="${param.registered}" style="background:#2c7a4d;color:#fff;padding:10px;border-radius:4px;margin-bottom:12px;">
+        Inscription reussie, vous pouvez vous connecter.
+    </div>
+
+    <form action="/login" method="post">
+        <div style="margin-bottom:10px;">
+            <label>Email</label>
+            <input type="email" name="username" required style="display:block;width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;">
+        </div>
+        <div style="margin-bottom:10px;">
+            <label>Mot de passe</label>
+            <input type="password" name="password" required style="display:block;width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;">
+        </div>
+        <button type="submit" style="background:#2c7a4d;color:#fff;border:none;padding:10px 16px;border-radius:4px;cursor:pointer;">Se connecter</button>
+    </form>
+
+    <p style="margin-top:14px;">Pas encore de compte client ? <a href="/register">S'inscrire</a></p>
+    <p style="font-size:12px;color:#666;">Admin demo: admin@gmail.com / admin123<br>Client demo: manitra@gmail.com / manitra123</p>
+</div>
+</body>
+</html>

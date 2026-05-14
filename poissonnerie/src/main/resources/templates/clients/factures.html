@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Factures - Poissonnerie</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f5f5; }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+            color: white;
+            padding: 20px;
+        }
+        .sidebar h2 { margin-bottom: 30px; text-align: center; }
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background-color: rgba(255,255,255,0.2); }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; }
+
+        .btn {
+            display: inline-block;
+            padding: 5px 12px;
+            background-color: #2c7a4d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>Poissonnerie</h2>
+    <nav>
+        <a href="/clients/dashboard">Dashboard</a>
+        <a href="/clients/profile">Mon Profil</a>
+        <a href="/clients/notifications">Notifications</a>
+        <a href="/catalogue">Poissons</a>
+        <a href="/clients/paiements">Mes Paiements</a>
+        <a href="/clients/factures" class="active">Mes Factures</a>
+        <a href="/logout">Deconnexion</a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <h1>Mes Factures</h1>
+        <div><span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">Date</span></div>
+    </div>
+
+    <div class="section">
+        <table>
+            <thead>
+            <tr><th>N° Facture</th><th>Date</th><th>Total</th><th>Statut commande</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${commandes}">
+                <td th:text="${c.id}">1</td>
+                <td th:text="${#temporals.format(c.dateCommande, 'dd/MM/yyyy HH:mm')}">Date</td>
+                <td th:text="${c.total} + ' Ar'">0 Ar</td>
+                <td>
+                    <th:block th:switch="${c.statut}">
+                        <span th:case="'LIVREE'" style="color: #2e7d32; font-weight: 600;">Livrée</span>
+                        <span th:case="'PRETE'" style="color: #1565c0; font-weight: 600;">Prête à retirer</span>
+                        <span th:case="'PREPAREE'" style="color: #1565c0;">En préparation</span>
+                        <span th:case="'CONFIRMEE'" style="color: #1565c0;">Confirmée</span>
+                        <span th:case="'EN_ATTENTE'" style="color: #ef6c00;">En attente (traitement)</span>
+                        <span th:case="'ANNULEE'" style="color: #c62828; font-weight: 600;">Annulée</span>
+                        <span th:case="*" style="color: #616161;" th:text="${c.statut}">Autre</span>
+                    </th:block>
+                </td>
+                <td>
+                    <a th:href="@{'/commande/facture/' + ${c.id}}" class="btn">Télécharger PDF</a>
+                </td>
+            </tr>
+            <tr th:if="${commandes.isEmpty()}">
+                <td colspan="5">Aucune facture pour le moment</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

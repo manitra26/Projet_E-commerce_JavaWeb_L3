@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Validation Commande - Poissonnerie</title>
+    <style>
+        body { font-family: Arial; margin: 0; background-color: #f5f5f5; }
+        .header { background-color: #2c7a4d; color: white; padding: 15px; }
+        .container { max-width: 800px; margin: auto; padding: 20px; background: white; border-radius: 10px; margin-top: 20px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn { background-color: #2c7a4d; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background-color: #1e5a38; }
+        .total { background-color: #f0f0f0; padding: 15px; border-radius: 5px; text-align: right; font-size: 18px; margin-bottom: 20px; }
+        .erreur { background-color: #ffeb3b; padding: 10px; margin-bottom: 15px; border-radius: 5px; text-align: center; }
+        .info { font-size: 12px; color: #888; margin-top: 5px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="container" style="background: none; margin: 0; padding: 0;">
+        <h1 style="margin: 0;">🐟 Poissonnerie Fianarantsoa</h1>
+    </div>
+</div>
+
+<div class="container">
+    <h1>📝 Validation de commande</h1>
+
+    <div th:if="${erreur}" class="erreur" th:text="${erreur}"></div>
+    <div th:if="${param.erreur}" class="erreur" th:text="${param.erreur}"></div>
+
+    <div class="total">
+        Total à payer: <strong th:text="${total} + ' Ar'">0 Ar</strong>
+    </div>
+
+    <p th:if="${clientConnecte != null}" class="info" style="margin-bottom:15px;padding:10px;background:#e8f5e9;border-radius:5px;">
+        Vous êtes connecté : cette commande sera liée à votre espace client (factures, paiements, notifications).
+    </p>
+
+    <form action="/commande/valider" method="post">
+        <div class="form-group">
+            <label>Numéro téléphone :</label>
+            <input type="tel" name="telephone" placeholder="0341234567" required
+                   th:value="${clientConnecte != null ? clientConnecte.telephone : ''}">
+            <div class="info">Format: 034, 033, 037, 038 + 7 chiffres</div>
+        </div>
+
+        <div class="form-group">
+            <label>Nom complet :</label>
+            <input type="text" name="nomClient" required
+                   th:value="${clientConnecte != null ? clientConnecte.nom : ''}">
+        </div>
+
+        <div class="form-group">
+            <label>Adresse (optionnel) :</label>
+            <textarea name="adresse" rows="2" placeholder="Votre adresse..."
+                      th:text="${clientConnecte != null and clientConnecte.adresse != null ? clientConnecte.adresse : ''}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Mode de paiement :</label>
+            <select name="modePaiement" required>
+                <option value="">Sélectionnez</option>
+                <option value="ESPECES">Espèces (à la livraison)</option>
+                <option value="MOBILE_MONEY">Mobile Money</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Mode de réception :</label>
+            <select name="modeLivraison" id="modeLivraison" required onchange="toggleAdresse()">
+                <option value="">Sélectionnez</option>
+                <option value="EMPORTER">À emporter (en boutique)</option>
+                <option value="LIVRAISON">Livraison à domicile</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="adresseGroup" style="display: none;">
+            <label>Adresse de livraison :</label>
+            <textarea name="adresseLivraison" rows="2" placeholder="Votre adresse complète..."></textarea>
+        </div>
+
+        <button type="submit" class="btn">✅ Confirmer la commande</button>
+        <a href="/panier" style="margin-left: 15px;">← Retour au panier</a>
+    </form>
+</div>
+
+<script>
+    function toggleAdresse() {
+        var mode = document.getElementById("modeLivraison").value;
+        var adresseGroup = document.getElementById("adresseGroup");
+        if (mode === "LIVRAISON") {
+            adresseGroup.style.display = "block";
+        } else {
+            adresseGroup.style.display = "none";
+        }
+    }
+</script>
+</body>
+</html>

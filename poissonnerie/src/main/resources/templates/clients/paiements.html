@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Paiements - Poissonnerie</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f5f5; }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #2c7a4d, #1e5a38);
+            color: white;
+            padding: 20px;
+        }
+        .sidebar h2 { margin-bottom: 30px; text-align: center; }
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background-color: rgba(255,255,255,0.2); }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>🐟 Poissonnerie</h2>
+    <nav>
+        <a href="/clients/dashboard">📊 Dashboard</a>
+        <a href="/clients/profile">👤 Mon Profil</a>
+        <a href="/clients/notifications">🔔 Notifications</a>
+        <a href="/catalogue">🐟 Poissons</a>
+        <a href="/clients/paiements" class="active">💳 Mes Paiements</a>
+        <a href="/clients/factures">📄 Mes Factures</a>
+        <a href="/logout">🚪 Déconnexion</a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <h1>💳 Mes Paiements</h1>
+        <div>📅 <span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">Date</span></div>
+    </div>
+
+    <div class="section">
+    <table>
+        <thead>
+        <tr>
+            <th>Commande</th>
+            <th>Date</th>
+            <th>Mode</th>
+            <th>Reference</th>
+            <th>Statut</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${paiements}">
+            <td th:text="${p.commande.id}">1</td>
+            <td th:text="${p.datePaiement != null ? #temporals.format(p.datePaiement, 'dd/MM/yyyy HH:mm') : '—'}">date</td>
+            <td th:text="${p.modePaiement}">mode</td>
+            <td th:text="${p.reference}">ref</td>
+            <td th:text="${p.statut}">PAYE</td>
+        </tr>
+        <tr th:if="${paiements.empty}">
+            <td colspan="5" style="text-align:center;">Aucun paiement enregistre.</td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+</body>
+</html>

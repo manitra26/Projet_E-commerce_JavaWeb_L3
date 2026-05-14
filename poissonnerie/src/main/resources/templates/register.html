@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription Client - Poissonnerie</title>
+</head>
+<body>
+<div style="max-width:520px;margin:40px auto;padding:24px;border:1px solid #ddd;border-radius:8px;font-family:Arial,sans-serif;">
+    <h2 style="margin-top:0;">Inscription Client</h2>
+
+    <div th:if="${error}" style="background:#f44336;color:#fff;padding:10px;border-radius:4px;margin-bottom:12px;" th:text="${error}">
+        Erreur
+    </div>
+
+    <form action="/register" method="post">
+        <div style="margin-bottom:10px;">
+            <label>Nom complet</label>
+            <input type="text" name="nom" required style="display:block;width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;">
+        </div>
+        <div style="margin-bottom:10px;">
+            <label>Telephone</label>
+            <input type="tel" name="telephone" required style="display:block;width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;">
+        </div>
+        <div style="margin-bottom:10px;">
+            <label>Email</label>
+            <input type="email" name="email" required style="display:block;width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;">
+        </div>
+        <div style="margin-bottom:10px;">
+            <label>Mot de passe</label>
+            <input type="password" name="motDePasse" required style="display:block;width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;">
+        </div>
+        <div style="margin-bottom:10px;">
+            <label>Adresse</label>
+            <textarea name="adresse" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;"></textarea>
+        </div>
+        <button type="submit" style="background:#2c7a4d;color:#fff;border:none;padding:10px 16px;border-radius:4px;cursor:pointer;">Creer mon compte</button>
+    </form>
+
+    <p style="margin-top:14px;"><a href="/login">Retour au login</a></p>
+</div>
+</body>
+</html>
